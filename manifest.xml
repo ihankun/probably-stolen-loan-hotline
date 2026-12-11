@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>loan_hotline</ID>
+  <Name>贷款热线</Name>
+  <Author>hankun</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>拨打电话 8888，选择 1000 / 2000 / 5000 信用点贷款，立即到账，无需偿还。</Description>
+  <GameVersions>
+    <Version>0.46</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>LoanHotline.dll</Assembly>
+  </Assemblies>
+  <Capabilities />
+</Manifest>
