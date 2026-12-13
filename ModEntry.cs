@@ -20,6 +20,7 @@ namespace LoanHotline
             ModHook.OnGameLoadedNormal += OnGameLoaded;
             ModHook.OnGoingSleepEarly += OnGoingSleep;
             ModHook.OnWakingUpLate += OnWakingUp;
+            ModHook.OnGenerateCustomerVeryLate += OnGenerateCustomerVeryLate;
 
             log.Log("贷款热线已启用：拨 8888 即可借款。");
         }
@@ -30,6 +31,7 @@ namespace LoanHotline
             ModHook.OnGameLoadedNormal -= OnGameLoaded;
             ModHook.OnGoingSleepEarly -= OnGoingSleep;
             ModHook.OnWakingUpLate -= OnWakingUp;
+            ModHook.OnGenerateCustomerVeryLate -= OnGenerateCustomerVeryLate;
 
             RemoveHotline();
             log.Log("贷款热线已停用。");
@@ -53,6 +55,46 @@ namespace LoanHotline
         private void OnGoingSleep()
         {
             RemoveHotline();
+        }
+
+        private void OnGenerateCustomerVeryLate(StoreClientManager manager)
+        {
+            EnsureCollectorQueued(manager);
+        }
+
+        private void EnsureCollectorQueued(StoreClientManager manager)
+        {
+            if (manager == null || manager.clientStack == null)
+                return;
+            if (!LoanData.IsActive)
+                return;
+            if (StoreStation.Instance == null)
+                return;
+            if (StoreStation.Instance.dayCounter < LoanData.DueDay)
+                return;
+
+            foreach (StoreClient queued in manager.clientStack)
+            {
+                if (queued != null && queued.identifier == LoanCollector.Identifier)
+                    return;
+            }
+
+            manager.AddNextClient(LoanCollector.Create());
+
+            bool queuedNow = false;
+            foreach (StoreClient queued in manager.clientStack)
+            {
+                if (queued != null && queued.identifier == LoanCollector.Identifier)
+                {
+                    queuedNow = true;
+                    break;
+                }
+            }
+
+            if (queuedNow)
+                log.Log($"贷款到期，催收员已加入队列（应还 {LoanData.Total}）。");
+            else
+                log.Warning("催收员被游戏队列规则拦截，未能加入。");
         }
 
         private void EnsureHotline()
